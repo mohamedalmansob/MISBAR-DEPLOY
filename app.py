@@ -703,6 +703,8 @@ if not DEMO_DIR.is_dir():
         f"بيانات أفق غير موجودة: {DEMO_DIR}"
     )
 
+import sys
+
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
