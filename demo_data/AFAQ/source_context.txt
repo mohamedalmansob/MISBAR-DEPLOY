@@ -1,0 +1,22 @@
+مصادر المعلومات المتاحة:
+
+المصدر الأول:
+source_id: SRC-TEST-101
+source_type: USER_INPUT
+description: البيانات المباشرة المقدمة من المستخدم.
+
+المصدر الثاني:
+source_id: SRC-TEST-102
+source_type: PROCESSED_DOCUMENT
+description: محتوى الملف التعريفي بعد معالجته.
+
+المصدر الثالث:
+source_id: SRC-TEST-103
+source_type: PROCESSED_DOCUMENT
+description: محتوى التقرير الداخلي بعد معالجته.
+
+تعليمات:
+- استخدم معرفات المصادر المحددة أعلاه كما هي.
+- لا تستبدل أي معرف بمعرف آخر.
+- لا تنشئ معرفات مصادر جديدة.
+- لا تحذف أي مصدر معتمد.
