@@ -1959,23 +1959,24 @@ extra_css = """
 .quality-item p {
     margin: 5px 0;
 }
-/* أزرار التقارير الأفقية */
+
+/* تنسيق موحد لمساحة التقارير */
 .report-tabs {
     display: flex;
     align-items: stretch;
-    gap: 8px;
+    gap: 7px;
     flex-wrap: wrap;
-    margin: 12px 0 8px;
+    margin: 10px 0 7px;
     border-bottom: 1px solid var(--border);
-    padding-bottom: 8px;
+    padding-bottom: 7px;
 }
 
 .report-tab {
     flex: 1 1 180px;
     min-width: 150px;
     border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 11px 16px;
+    border-radius: 8px;
+    padding: 9px 13px;
     background: #FFFFFF;
     color: var(--navy);
     font-family: inherit;
@@ -1995,170 +1996,100 @@ extra_css = """
     color: #FFFFFF;
 }
 
-.report-intro {
-    padding: 12px 15px;
-    margin-bottom: 10px;
-    background: #f0fdfa;
-    border: 1px solid #ccfbf1;
-    border-right: 4px solid #0d9488;
-    border-radius: 9px;
-    line-height: 1.8;
-    color: #334155;
-}
-
-.report-section {
-    margin: 10px 0;
-    padding: 12px 14px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-}
-
-.report-section-title {
-    margin: 0 0 10px;
-    padding-bottom: 7px;
-    border-bottom: 1px solid #e2e8f0;
-    color: #16324f;
-    font-size: 15px;
-    line-height: 1.6;
-}
-
-.report-card {
-    margin: 7px 0;
-    padding: 10px 12px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-}
-
-.report-field {
-    margin: 7px 0;
-    line-height: 1.8;
-}
-
-.report-field-label {
-    margin-bottom: 3px;
-    color: #0f766e;
-    font-weight: 700;
-    font-size: 12px;
-}
-
-.report-field-value {
-    color: #334155;
-    line-height: 1.8;
-    white-space: pre-wrap;
-}
-
-.report-reference {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin-top: 7px;
-    padding-top: 7px;
-    border-top: 1px dashed #cbd5e1;
-    font-size: 11px;
-}
-
-.report-reference-item {
-    padding: 2px 7px;
-    background: #e2e8f0;
-    color: #475569;
-    border-radius: 5px;
-    direction: ltr;
-}
-
-.report-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.report-list-item {
-    padding: 9px 11px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 7px;
-    line-height: 1.7;
-}
-
-.report-prose {
-    padding: 12px 14px;
-    color: #334155;
-    line-height: 1.9;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-.report-summary {
-    margin-top: 10px;
-    padding: 12px 14px;
-    background: #f0fdfa;
-    border: 1px solid #ccfbf1;
-    border-radius: 10px;
-}
-
 .report-content {
     background: #FFFFFF;
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px;
-    margin: 8px 0;
+    border-radius: 9px;
+    padding: 9px 11px;
+    margin: 7px 0;
 }
 
 .report-content h3 {
     color: var(--navy);
     font-size: 14px;
-    margin: 0 0 10px;
+    margin: 0 0 7px;
 }
 
 .report-content .misbar-output {
     max-height: none;
-    min-height: 120px;
+    min-height: 0;
+    overflow: visible;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    line-height: 1.75;
 }
 
-.report-content .misbar-output {
-    max-height: none;
-    min-height: 120px;
-}
-
-
-/* تحسين عرض التقارير */
 .report-document {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
 }
 
 .report-intro {
-    padding: 10px 13px;
-    margin-bottom: 0;
+    padding: 8px 11px;
+    margin: 0;
+    background: #f0fdfa;
+    border: 1px solid #ccfbf1;
+    border-right: 3px solid #0d9488;
+    border-radius: 8px;
     line-height: 1.75;
+    color: #334155;
 }
 
 .report-intro-label {
     color: #0f766e;
     font-size: 12px;
     font-weight: 700;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
+}
+
+.report-intro-text {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.report-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .report-section {
     margin: 0;
-    padding: 10px 13px;
+    padding: 9px 11px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
 }
 
 .report-section-title {
     margin: 0 0 6px;
-    padding-bottom: 6px;
-    font-size: 15px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #16324f;
+    font-size: 14px;
+    line-height: 1.55;
 }
 
 .report-section-content {
     color: #334155;
     font-size: 13px;
-    line-height: 1.8;
+    line-height: 1.75;
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+
+.report-card {
+    margin: 0;
+    padding: 8px 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+}
+
+.report-card > .report-section-title {
+    font-size: 13px;
 }
 
 .report-field {
@@ -2166,18 +2097,55 @@ extra_css = """
     line-height: 1.7;
 }
 
+.report-field-label {
+    margin: 0 0 2px;
+    color: #0f766e;
+    font-weight: 700;
+    font-size: 12px;
+}
+
 .report-field-value {
-    line-height: 1.75;
+    color: #334155;
+    line-height: 1.7;
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
 .report-list {
-    gap: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .report-list-item {
-    padding: 7px 10px;
-    line-height: 1.7;
+    padding: 6px 9px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.report-prose {
+    padding: 7px 9px;
+    color: #334155;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media(max-width:620px) {
+    .report-tabs {
+        flex-direction: column;
+    }
+
+    .report-tab {
+        width: 100%;
+    }
+
+    .report-content {
+        padding: 8px;
+    }
 }
 
 @media(max-width:700px) {
@@ -2928,9 +2896,10 @@ function renderQualityOutput(raw) {
 // ------------------------------------------------------------
 // عرض التقارير داخل مساحة واحدة باستخدام أزرار أفقية
 // ------------------------------------------------------------
+
 const MISBAR_REPORT_FIELD_LABELS = {
     introduction: "المقدمة",
-    sections: "محاور التحليل",
+    sections: "محاور التقرير",
     title: "العنوان",
     analysis: "التحليل",
     evaluation: "التقييم",
@@ -2945,16 +2914,159 @@ const MISBAR_REPORT_FIELD_LABELS = {
     description: "الوصف",
     content: "المحتوى",
     aspect: "العنصر محل التقييم",
-    assessment: "التقييم",
+    assessment: "التقدير",
     rationale: "المبررات",
     action: "الإجراء المقترح",
     expected_benefit: "الفائدة المتوقعة",
     priority: "الأولوية",
-    source_record_ids: "سجلات المعرفة المرتبطة",
-    related_section_ids: "المحاور المرتبطة",
-    agent: "الوكيل"
+    agent: "الوكيل",
+    report: "التقرير",
+    subsections: "المحاور الفرعية"
 };
 
+
+// تحديد الحقول التقنية التي لا ينبغي عرضها.
+function isTechnicalReportField(key) {
+    return key === "id" || /(?:^|_)ids?$/i.test(key);
+}
+
+
+// إصلاح محدود لمفاتيح JSON المعروفة غير المحاطة بعلامات اقتباس.
+// لا يعمل داخل النصوص، ولا يغير أسماء المفاتيح غير المعروفة.
+function quoteKnownReportKeys(source) {
+    const knownKeys = new Set([
+        "agent", "report",
+        "introduction", "sections", "section_id",
+        "title", "content", "subsections",
+        "analysis", "evaluation", "strengths",
+        "development_areas", "opportunities",
+        "recommendations", "consultative_summary",
+        "key_conclusions", "development_priorities",
+        "priority_recommendations",
+        "description", "aspect", "assessment",
+        "rationale", "action", "expected_benefit",
+        "priority", "source_record_ids",
+        "related_section_ids"
+    ]);
+
+    let result = "";
+    const stack = [];
+    let inString = false;
+    let escaped = false;
+
+    function readKnownKey(index) {
+        let cursor = index;
+
+        while (cursor < source.length &&
+               /\s/.test(source[cursor])) {
+            cursor++;
+        }
+
+        const match = source.slice(cursor).match(
+            /^[A-Za-z_][A-Za-z0-9_]*/
+        );
+
+        if (!match || !knownKeys.has(match[0])) {
+            return null;
+        }
+
+        const key = match[0];
+        let afterKey = cursor + key.length;
+
+        while (afterKey < source.length &&
+               /\s/.test(source[afterKey])) {
+            afterKey++;
+        }
+
+        if (source[afterKey] !== ":") {
+            return null;
+        }
+
+        return {
+            whitespace: source.slice(index, cursor),
+            key,
+            end: cursor + key.length
+        };
+    }
+
+    let i = 0;
+
+    while (i < source.length) {
+        const char = source[i];
+
+        if (inString) {
+            result += char;
+
+            if (escaped) {
+                escaped = false;
+            } else if (char === "\\") {
+                escaped = true;
+            } else if (char === '"') {
+                inString = false;
+            }
+
+            i++;
+            continue;
+        }
+
+        if (char === '"') {
+            inString = true;
+            result += char;
+            i++;
+            continue;
+        }
+
+        if (char === "{") {
+            result += char;
+            stack.push("{");
+            i++;
+
+            const candidate = readKnownKey(i);
+
+            if (candidate) {
+                result += candidate.whitespace;
+                result += JSON.stringify(candidate.key);
+                i = candidate.end;
+            }
+
+            continue;
+        }
+
+        if (char === "[" ) {
+            stack.push("[");
+            result += char;
+            i++;
+            continue;
+        }
+
+        if (char === "}" || char === "]") {
+            if (stack.length) stack.pop();
+            result += char;
+            i++;
+            continue;
+        }
+
+        if (char === "," && stack[stack.length - 1] === "{") {
+            result += char;
+            i++;
+
+            const candidate = readKnownKey(i);
+
+            if (candidate) {
+                result += candidate.whitespace;
+                result += JSON.stringify(candidate.key);
+                i = candidate.end;
+            }
+
+            continue;
+        }
+
+        result += char;
+        i++;
+    }
+
+    return result;
+}
 
 
 function parseReportPayload(raw) {
@@ -2989,42 +3101,52 @@ function parseReportPayload(raw) {
         return null;
     }
 
-    function parseJsonText(value) {
-        if (typeof value !== "string") return null;
-
-        let cleaned = value.trim()
-            .replace(/^```(?:json)?\s*/i, "")
-            .replace(/\s*```$/i, "")
-            .trim();
-
-        if (!cleaned) return null;
-
+    function parseCandidate(candidate) {
         try {
-            return JSON.parse(cleaned);
+            return JSON.parse(candidate);
         } catch (_) {
-            const extracted = extractBalancedObject(cleaned);
-            if (!extracted) return null;
+            const repaired = quoteKnownReportKeys(candidate);
+
+            if (repaired === candidate) return null;
 
             try {
-                return JSON.parse(extracted);
+                return JSON.parse(repaired);
             } catch (_) {
                 return null;
             }
         }
     }
 
+    function parseJsonText(value) {
+        if (typeof value !== "string") return null;
+
+        const cleaned = value.trim()
+            .replace(/^```(?:json)?\s*/i, "")
+            .replace(/\s*```$/i, "")
+            .trim();
+
+        if (!cleaned) return null;
+
+        const direct = parseCandidate(cleaned);
+        if (direct !== null) return direct;
+
+        const extracted = extractBalancedObject(cleaned);
+        if (!extracted) return null;
+
+        return parseCandidate(extracted);
+    }
+
     function normalize(value, depth = 0) {
         if (depth > 8) return value;
 
-        // تحليل النص إذا كان يحتوي JSON
         if (typeof value === "string") {
             const parsed = parseJsonText(value);
+
             return parsed === null
                 ? value
                 : normalize(parsed, depth + 1);
         }
 
-        // فك غلاف الوكيل والتقرير
         if (
             value &&
             typeof value === "object" &&
@@ -3071,13 +3193,7 @@ function hasReportValue(value) {
 
     if (typeof value === "object") {
         return Object.entries(value).some(([key, item]) => {
-            if (
-                key === "section_id" ||
-                key.endsWith("_id")
-            ) {
-                return false;
-            }
-
+            if (isTechnicalReportField(key)) return false;
             return hasReportValue(item);
         });
     }
@@ -3086,34 +3202,31 @@ function hasReportValue(value) {
 }
 
 
-
 function renderReportValue(key, value, depth = 0) {
-    if (!hasReportValue(value) || depth > 8) return "";
+    if (
+        isTechnicalReportField(key) ||
+        !hasReportValue(value) ||
+        depth > 8
+    ) {
+        return "";
+    }
 
     const label =
         MISBAR_REPORT_FIELD_LABELS[key] ||
         key.replace(/_/g, " ");
 
-    // الأقسام الرئيسية تظهر مباشرة دون عنوان إضافي
+    // الأقسام الرئيسية.
     if (key === "sections" && Array.isArray(value)) {
-        return `
-            <div class="report-sections">
-                ${value.map(item =>
-                    renderReportObject(item, depth + 1)
-                ).filter(Boolean).join("")}
-            </div>
-        `;
+        const sections = value
+            .map(item => renderReportObject(item, depth + 1))
+            .filter(Boolean);
+
+        return sections.length
+            ? `<div class="report-sections">${sections.join("")}</div>`
+            : "";
     }
 
-    // إخفاء معرفات السجلات من التقرير المعروض
-    if (
-        key === "source_record_ids" ||
-        key === "related_section_ids" ||
-        key.endsWith("_id")
-    ) {
-        return "";
-    }
-
+    // القوائم ذات العناصر النصية أو الكائنية.
     if (Array.isArray(value)) {
         const items = value
             .filter(item => hasReportValue(item))
@@ -3140,6 +3253,7 @@ function renderReportValue(key, value, depth = 0) {
         `;
     }
 
+    // الكائنات المتداخلة.
     if (typeof value === "object") {
         return renderReportObject(value, depth + 1, label);
     }
@@ -3163,7 +3277,9 @@ function renderReportObject(object, depth = 0, heading = "") {
         return "";
     }
 
-    const title = object.title || heading;
+    const title = typeof object.title === "string"
+        ? object.title.trim()
+        : heading;
 
     const isSection = Boolean(
         object.section_id ||
@@ -3176,7 +3292,8 @@ function renderReportObject(object, depth = 0, heading = "") {
         )
     );
 
-    const content = typeof object.content === "string"
+    const content = typeof object.content === "string" &&
+                    object.content.trim()
         ? `
             <div class="report-section-content">
                 ${safeText(object.content)}
@@ -3187,14 +3304,11 @@ function renderReportObject(object, depth = 0, heading = "") {
     const fields = Object.entries(object)
         .filter(([key]) => {
             return ![
-                "section_id",
                 "title",
                 "content",
-                "subsections",
-                "source_record_ids",
-                "related_section_ids"
+                "subsections"
             ].includes(key) &&
-            !key.endsWith("_id");
+            !isTechnicalReportField(key);
         })
         .map(([key, value]) =>
             renderReportValue(key, value, depth + 1)
@@ -3240,7 +3354,7 @@ function renderReportDocument(payload) {
 
     if (!report || typeof report !== "object") return "";
 
-    const introduction = report.introduction
+    const introduction = typeof report.introduction === "string"
         ? `
             <div class="report-intro">
                 <div class="report-intro-label">المقدمة</div>
@@ -3249,19 +3363,25 @@ function renderReportDocument(payload) {
                 </div>
             </div>
         `
-        : "";
+        : renderReportValue(
+            "introduction",
+            report.introduction,
+            0
+        );
 
     const mainContent = Object.entries(report)
         .filter(([key]) => {
             return key !== "introduction" &&
                 key !== "agent" &&
-                !key.endsWith("_id");
+                !isTechnicalReportField(key);
         })
         .map(([key, value]) =>
             renderReportValue(key, value, 0)
         )
         .filter(Boolean)
         .join("");
+
+    if (!introduction && !mainContent) return "";
 
     return `
         <div class="report-document">
@@ -3270,6 +3390,7 @@ function renderReportDocument(payload) {
         </div>
     `;
 }
+
 
 const MISBAR_REPORT_LABELS = {
     brand_overview: "النظرة العامة للعلامة",
