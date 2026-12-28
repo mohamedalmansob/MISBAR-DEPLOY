@@ -2134,20 +2134,6 @@ extra_css = """
     overflow-wrap: anywhere;
 }
 
-@media(max-width:620px) {
-    .report-tabs {
-        flex-direction: column;
-    }
-
-    .report-tab {
-        width: 100%;
-    }
-
-    .report-content {
-        padding: 8px;
-    }
-}
-
 @media(max-width:700px) {
     .gr-grid { grid-template-columns: 1fr; }
 }
@@ -2156,6 +2142,7 @@ extra_css = """
     .misbar-stats { grid-template-columns: 1fr 1fr; }
     .report-tabs { flex-direction: column; }
     .report-tab { width: 100%; }
+    .report-content { padding: 8px; }
 }
 """
 
@@ -2931,80 +2918,63 @@ function isTechnicalReportField(key) {
 }
 
 
-// إصلاح محدود لمفاتيح JSON المعروفة غير المحاطة بعلامات اقتباس.
-// لا يعمل داخل النصوص، ولا يغير أسماء المفاتيح غير المعروفة.
-function quoteKnownReportKeys(source) {
-    const knownKeys = new Set([
-        "agent", "report",
-        "introduction", "sections", "section_id",
-        "title", "content", "subsections",
-        "analysis", "evaluation", "strengths",
-        "development_areas", "opportunities",
-        "recommendations", "consultative_summary",
-        "key_conclusions", "development_priorities",
-        "priority_recommendations",
-        "description", "aspect", "assessment",
-        "rationale", "action", "expected_benefit",
-        "priority", "source_record_ids",
-        "related_section_ids"
-    ]);
-
+// إصلاح محدود لبنية JSON: مفاتيح الكائنات والأسطر الفعلية داخل النصوص.
+// لا يغير محتوى القيم النصية أو ترتيب الحقول.
+function repairReportJsonSyntax(source) {
     let result = "";
     const stack = [];
     let inString = false;
     let escaped = false;
 
-    function readKnownKey(index) {
+    // إصلاح مفاتيح الكائنات فقط، دون المساس بقيم النصوص.
+    function readObjectKey(index) {
         let cursor = index;
-
-        while (cursor < source.length &&
-               /\s/.test(source[cursor])) {
+        while (cursor < source.length && /\s/.test(source[cursor])) {
             cursor++;
         }
 
+        // يقبل المفتاح غير المحاط باقتباس، وكذلك حالة الاقتباس الختامي وحده.
         const match = source.slice(cursor).match(
-            /^[A-Za-z_][A-Za-z0-9_]*/
+            /^([A-Za-z_][A-Za-z0-9_]*)"?/
         );
+        if (!match) return null;
 
-        if (!match || !knownKeys.has(match[0])) {
-            return null;
-        }
-
-        const key = match[0];
-        let afterKey = cursor + key.length;
-
-        while (afterKey < source.length &&
-               /\s/.test(source[afterKey])) {
+        const key = match[1];
+        let afterKey = cursor + match[0].length;
+        while (afterKey < source.length && /\s/.test(source[afterKey])) {
             afterKey++;
         }
-
-        if (source[afterKey] !== ":") {
-            return null;
-        }
+        if (source[afterKey] !== ":") return null;
 
         return {
             whitespace: source.slice(index, cursor),
             key,
-            end: cursor + key.length
+            end: cursor + match[0].length
         };
     }
 
     let i = 0;
-
     while (i < source.length) {
         const char = source[i];
 
         if (inString) {
-            result += char;
-
             if (escaped) {
+                result += char;
                 escaped = false;
             } else if (char === "\\") {
+                result += char;
                 escaped = true;
             } else if (char === '"') {
+                result += char;
                 inString = false;
+            } else if (char === "\n") {
+                result += "\\n";
+            } else if (char === "\r") {
+                if (source[i + 1] === "\n") i++;
+                result += "\\n";
+            } else {
+                result += char;
             }
-
             i++;
             continue;
         }
@@ -3020,19 +2990,16 @@ function quoteKnownReportKeys(source) {
             result += char;
             stack.push("{");
             i++;
-
-            const candidate = readKnownKey(i);
-
+            const candidate = readObjectKey(i);
             if (candidate) {
                 result += candidate.whitespace;
                 result += JSON.stringify(candidate.key);
                 i = candidate.end;
             }
-
             continue;
         }
 
-        if (char === "[" ) {
+        if (char === "[") {
             stack.push("[");
             result += char;
             i++;
@@ -3040,7 +3007,8 @@ function quoteKnownReportKeys(source) {
         }
 
         if (char === "}" || char === "]") {
-            if (stack.length) stack.pop();
+            const expected = char === "}" ? "{" : "[";
+            if (stack[stack.length - 1] === expected) stack.pop();
             result += char;
             i++;
             continue;
@@ -3049,15 +3017,12 @@ function quoteKnownReportKeys(source) {
         if (char === "," && stack[stack.length - 1] === "{") {
             result += char;
             i++;
-
-            const candidate = readKnownKey(i);
-
+            const candidate = readObjectKey(i);
             if (candidate) {
                 result += candidate.whitespace;
                 result += JSON.stringify(candidate.key);
                 i = candidate.end;
             }
-
             continue;
         }
 
@@ -3105,7 +3070,7 @@ function parseReportPayload(raw) {
         try {
             return JSON.parse(candidate);
         } catch (_) {
-            const repaired = quoteKnownReportKeys(candidate);
+            const repaired = repairReportJsonSyntax(candidate);
 
             if (repaired === candidate) return null;
 
