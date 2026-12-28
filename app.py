@@ -11,11 +11,22 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, Request, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 
 app = FastAPI(
     title="MISBAR",
     description="منصة مسبار لتحليل العلامات التجارية"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "https://mohamed-almansop-misbar-demo.static.hf.space",
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-MISBAR-Key"],
 )
 
 HTML_PAGE = r"""
