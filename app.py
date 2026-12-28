@@ -3237,7 +3237,7 @@ function renderReportValue(key, value, depth = 0) {
 
                 return `
                     <div class="report-list-item">
-                        ${safeText(item)}
+                        ${safeText(String(item).trim())}
                     </div>
                 `;
             })
@@ -3261,7 +3261,7 @@ function renderReportValue(key, value, depth = 0) {
     return `
         <div class="report-field">
             <div class="report-field-label">${safeText(label)}</div>
-            <div class="report-field-value">${safeText(value)}</div>
+            <div class="report-field-value">${safeText(String(value).trim())}</div>
         </div>
     `;
 }
@@ -3296,7 +3296,7 @@ function renderReportObject(object, depth = 0, heading = "") {
                     object.content.trim()
         ? `
             <div class="report-section-content">
-                ${safeText(object.content)}
+                ${safeText(String(object.content).trim())}
             </div>
         `
         : "";
