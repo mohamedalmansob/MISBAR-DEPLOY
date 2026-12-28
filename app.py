@@ -2122,6 +2122,64 @@ extra_css = """
     min-height: 120px;
 }
 
+
+/* تحسين عرض التقارير */
+.report-document {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.report-intro {
+    padding: 10px 13px;
+    margin-bottom: 0;
+    line-height: 1.75;
+}
+
+.report-intro-label {
+    color: #0f766e;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.report-section {
+    margin: 0;
+    padding: 10px 13px;
+}
+
+.report-section-title {
+    margin: 0 0 6px;
+    padding-bottom: 6px;
+    font-size: 15px;
+}
+
+.report-section-content {
+    color: #334155;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.report-field {
+    margin: 5px 0;
+    line-height: 1.7;
+}
+
+.report-field-value {
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+.report-list {
+    gap: 5px;
+}
+
+.report-list-item {
+    padding: 7px 10px;
+    line-height: 1.7;
+}
+
 @media(max-width:700px) {
     .gr-grid { grid-template-columns: 1fr; }
 }
@@ -2898,46 +2956,10 @@ const MISBAR_REPORT_FIELD_LABELS = {
 };
 
 
+
 function parseReportPayload(raw) {
-    if (raw && typeof raw === "object") {
-        let parsed = raw;
-
-        for (let i = 0; i < 4; i++) {
-            if (
-                parsed &&
-                typeof parsed === "object" &&
-                !Array.isArray(parsed) &&
-                parsed.report &&
-                typeof parsed.report === "object"
-            ) {
-                parsed = parsed.report;
-            } else {
-                break;
-            }
-        }
-
-        return { kind: "object", value: parsed };
-    }
-
-    if (typeof raw !== "string") {
-        return { kind: "text", value: displayValue(raw) };
-    }
-
-    const original = raw;
-    let textValue = raw.trim();
-
-    if (!textValue) {
-        return { kind: "text", value: "" };
-    }
-
-    textValue = textValue
-        .replace(/^```(?:json)?\s*/i, "")
-        .replace(/\s*```$/i, "")
-        .trim();
-
     function extractBalancedObject(source) {
         const start = source.indexOf("{");
-
         if (start === -1) return null;
 
         let depth = 0;
@@ -2948,23 +2970,16 @@ function parseReportPayload(raw) {
             const char = source[i];
 
             if (inString) {
-                if (escaped) {
-                    escaped = false;
-                } else if (char === "\\") {
-                    escaped = true;
-                } else if (char === '"') {
-                    inString = false;
-                }
+                if (escaped) escaped = false;
+                else if (char === "\\") escaped = true;
+                else if (char === '"') inString = false;
                 continue;
             }
 
-            if (char === '"') {
-                inString = true;
-            } else if (char === "{") {
-                depth++;
-            } else if (char === "}") {
+            if (char === '"') inString = true;
+            else if (char === "{") depth++;
+            else if (char === "}") {
                 depth--;
-
                 if (depth === 0) {
                     return source.slice(start, i + 1);
                 }
@@ -2974,56 +2989,71 @@ function parseReportPayload(raw) {
         return null;
     }
 
-    let parsed = null;
+    function parseJsonText(value) {
+        if (typeof value !== "string") return null;
 
-    try {
-        parsed = JSON.parse(textValue);
-    } catch (_) {
-        const extracted = extractBalancedObject(textValue);
+        let cleaned = value.trim()
+            .replace(/^```(?:json)?\s*/i, "")
+            .replace(/\s*```$/i, "")
+            .trim();
 
-        if (extracted) {
+        if (!cleaned) return null;
+
+        try {
+            return JSON.parse(cleaned);
+        } catch (_) {
+            const extracted = extractBalancedObject(cleaned);
+            if (!extracted) return null;
+
             try {
-                parsed = JSON.parse(extracted);
+                return JSON.parse(extracted);
             } catch (_) {
-                parsed = null;
+                return null;
             }
         }
     }
 
-    if (!parsed || typeof parsed !== "object") {
-        return { kind: "text", value: original };
-    }
+    function normalize(value, depth = 0) {
+        if (depth > 8) return value;
 
-    let agent = null;
-    let content = parsed;
+        // تحليل النص إذا كان يحتوي JSON
+        if (typeof value === "string") {
+            const parsed = parseJsonText(value);
+            return parsed === null
+                ? value
+                : normalize(parsed, depth + 1);
+        }
 
-    for (let i = 0; i < 4; i++) {
+        // فك غلاف الوكيل والتقرير
         if (
-            content &&
-            typeof content === "object" &&
-            !Array.isArray(content)
+            value &&
+            typeof value === "object" &&
+            !Array.isArray(value) &&
+            Object.prototype.hasOwnProperty.call(value, "report")
         ) {
-            if (content.agent && !agent) {
-                agent = content.agent;
-            }
-
-            if (
-                content.report &&
-                typeof content.report === "object"
-            ) {
-                content = content.report;
-            } else {
-                break;
-            }
-        } else {
-            break;
+            return normalize(value.report, depth + 1);
         }
+
+        return value;
+    }
+
+    const normalized = normalize(raw);
+
+    if (
+        normalized &&
+        typeof normalized === "object"
+    ) {
+        return {
+            kind: "object",
+            value: normalized
+        };
     }
 
     return {
-        kind: "object",
-        value: content,
-        agent: agent
+        kind: "text",
+        value: typeof normalized === "string"
+            ? normalized
+            : displayValue(normalized)
     };
 }
 
@@ -3056,38 +3086,39 @@ function hasReportValue(value) {
 }
 
 
+
 function renderReportValue(key, value, depth = 0) {
-    if (!hasReportValue(value) || depth > 8) {
-        return "";
-    }
+    if (!hasReportValue(value) || depth > 8) return "";
 
     const label =
         MISBAR_REPORT_FIELD_LABELS[key] ||
         key.replace(/_/g, " ");
 
-    if (
-        key === "source_record_ids" ||
-        key === "related_section_ids"
-    ) {
-        const items = Array.isArray(value) ? value : [value];
-
-        if (!items.length) return "";
-
+    // الأقسام الرئيسية تظهر مباشرة دون عنوان إضافي
+    if (key === "sections" && Array.isArray(value)) {
         return `
-            <div class="report-reference">
-                <span class="report-field-label">${safeText(label)}:</span>
-                ${items.map(item =>
-                    `<span class="report-reference-item">${safeText(item)}</span>`
-                ).join("")}
+            <div class="report-sections">
+                ${value.map(item =>
+                    renderReportObject(item, depth + 1)
+                ).filter(Boolean).join("")}
             </div>
         `;
+    }
+
+    // إخفاء معرفات السجلات من التقرير المعروض
+    if (
+        key === "source_record_ids" ||
+        key === "related_section_ids" ||
+        key.endsWith("_id")
+    ) {
+        return "";
     }
 
     if (Array.isArray(value)) {
         const items = value
             .filter(item => hasReportValue(item))
-            .map((item, index) => {
-                if (typeof item === "object" && item !== null) {
+            .map(item => {
+                if (item && typeof item === "object") {
                     return renderReportObject(item, depth + 1);
                 }
 
@@ -3104,9 +3135,7 @@ function renderReportValue(key, value, depth = 0) {
         return `
             <section class="report-field">
                 <h4 class="report-field-label">${safeText(label)}</h4>
-                <div class="report-list">
-                    ${items.join("")}
-                </div>
+                <div class="report-list">${items.join("")}</div>
             </section>
         `;
     }
@@ -3125,29 +3154,61 @@ function renderReportValue(key, value, depth = 0) {
 
 
 function renderReportObject(object, depth = 0, heading = "") {
-    if (!object || typeof object !== "object" || depth > 8) {
+    if (
+        !object ||
+        typeof object !== "object" ||
+        Array.isArray(object) ||
+        depth > 8
+    ) {
         return "";
     }
 
-    const isSection = Array.isArray(object.analysis) ||
-        Array.isArray(object.evaluation) ||
-        Array.isArray(object.strengths) ||
-        Array.isArray(object.recommendations);
-
     const title = object.title || heading;
+
+    const isSection = Boolean(
+        object.section_id ||
+        (
+            object.title &&
+            (
+                Object.prototype.hasOwnProperty.call(object, "content") ||
+                Object.prototype.hasOwnProperty.call(object, "subsections")
+            )
+        )
+    );
+
+    const content = typeof object.content === "string"
+        ? `
+            <div class="report-section-content">
+                ${safeText(object.content)}
+            </div>
+        `
+        : "";
 
     const fields = Object.entries(object)
         .filter(([key]) => {
-            return key !== "section_id" &&
-                key !== "title" &&
-                !key.endsWith("_id");
+            return ![
+                "section_id",
+                "title",
+                "content",
+                "subsections",
+                "source_record_ids",
+                "related_section_ids"
+            ].includes(key) &&
+            !key.endsWith("_id");
         })
         .map(([key, value]) =>
             renderReportValue(key, value, depth + 1)
         )
         .filter(Boolean);
 
-    if (!fields.length) return "";
+    const subsections = Array.isArray(object.subsections)
+        ? object.subsections
+            .map(item => renderReportObject(item, depth + 1))
+            .filter(Boolean)
+            .join("")
+        : "";
+
+    if (!content && !fields.length && !subsections) return "";
 
     const className = isSection
         ? "report-section"
@@ -3158,7 +3219,9 @@ function renderReportObject(object, depth = 0, heading = "") {
             ${title
                 ? `<h3 class="report-section-title">${safeText(title)}</h3>`
                 : ""}
+            ${content}
             ${fields.join("")}
+            ${subsections}
         </section>
     `;
 }
@@ -3175,14 +3238,15 @@ function renderReportDocument(payload) {
 
     const report = payload.value;
 
-    if (!report || typeof report !== "object") {
-        return "";
-    }
+    if (!report || typeof report !== "object") return "";
 
     const introduction = report.introduction
         ? `
             <div class="report-intro">
-                ${safeText(report.introduction)}
+                <div class="report-intro-label">المقدمة</div>
+                <div class="report-intro-text">
+                    ${safeText(report.introduction)}
+                </div>
             </div>
         `
         : "";
@@ -3199,8 +3263,14 @@ function renderReportDocument(payload) {
         .filter(Boolean)
         .join("");
 
-    return introduction + mainContent;
+    return `
+        <div class="report-document">
+            ${introduction}
+            ${mainContent}
+        </div>
+    `;
 }
+
 const MISBAR_REPORT_LABELS = {
     brand_overview: "النظرة العامة للعلامة",
     brand_analysis: "التحليل الاستشاري"
